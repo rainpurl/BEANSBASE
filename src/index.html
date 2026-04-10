@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beans & Lentils — Nutritional Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f1eb;
+    --surface: #ffffff;
+    --surface2: #f0ece4;
+    --border: #ddd6cb;
+    --border-light: #c9c0b3;
+    --text: #2c2518;
+    --text-dim: #6b5f50;
+    --text-muted: #9a8e7e;
+    --accent: #8b6914;
+    --accent-dim: #a88530;
+    --accent-glow: #8b691422;
+    --green: #3a7a3a;
+    --red: #b04a3a;
+    --blue: #2a6f9c;
+    --tab-active: #8b6914;
+    --tab-inactive: #ddd6cb;
+    --row-hover: #f7f3ec;
+    --sort-arrow: #8b6914;
+    --row-even: #faf8f4;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --img-border: #d4cdc2;
+  }
+  [data-theme="dark"] {
+    --bg: #1a1714;
+    --surface: #23201b;
+    --surface2: #2c2822;
+    --border: #3d3731;
+    --border-light: #524b42;
+    --text: #e8e0d4;
+    --text-dim: #a89e90;
+    --text-muted: #6e6558;
+    --accent: #c5a55a;
+    --accent-dim: #8a7540;
+    --accent-glow: #c5a55a33;
+    --green: #7ab07a;
+    --red: #c47a6c;
+    --blue: #6ca0c4;
+    --tab-active: #c5a55a;
+    --tab-inactive: #3d3731;
+    --row-hover: #2c281f;
+    --sort-arrow: #c5a55a;
+    --row-even: #1e1b17;
+    --shadow: none;
+    --img-border: var(--border);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Figtree', sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background 0.3s, color 0.3s;
+  }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .header .subtitle {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+  .theme-toggle {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .toggle-track {
+    width: 44px; height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: 1px solid var(--border-light);
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    top: 2px; left: 2px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  [data-theme="dark"] .toggle-track::after {
+    transform: translateX(20px);
+  }
+  .toggle-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .toggle-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .header .badge {
+    background: var(--accent-glow);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--accent-dim);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .header, .tab-bar, .tab-btn, thead th, tbody tr, tbody td,
+  .bean-thumb-wrap, .toggle-track, .ranking-title, .cat-badge {
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .table-wrapper {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    table-layout: auto;
+  }
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  thead th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--accent-dim);
+    border-right: 1px solid var(--border);
+    text-align: left;
+    white-space: pre-line;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    transition: background 0.15s;
+    vertical-align: bottom;
+  }
+  thead th:hover {
+    background: var(--border);
+  }
+  thead th:last-child { border-right: none; }
+  thead th .sort-indicator {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  thead th.sort-asc .sort-indicator,
+  thead th.sort-desc .sort-indicator {
+    opacity: 1;
+    color: var(--sort-arrow);
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover {
+    background: var(--row-hover);
+  }
+  tbody tr:nth-child(even) {
+    background: var(--row-even);
+  }
+  tbody tr:nth-child(even):hover {
+    background: var(--row-hover);
+  }
+  tbody td {
+    padding: 8px 14px;
+    border-right: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  tbody td:last-child { border-right: none; }
+  .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .bean-thumb-wrap {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--img-border);
+    background: #fff;
+  }
+  .bean-dot {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    margin: auto;
+    width: 18px; height: 18px;
+  }
+  .bean-thumb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 140%;
+    height: 140%;
+    object-fit: cover;
+    object-position: center center;
+    opacity: 0;
+    transition: opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  .bean-thumb.loaded {
+    opacity: 1;
+  }
+  .bean-link {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+    cursor: pointer;
+  }
+  .bean-link:hover {
+    text-decoration: underline;
+  }
+  [data-theme="dark"] .bean-link:hover { color: #9cc5e0; }
+  :root:not([data-theme="dark"]) .bean-link:hover { color: #1a5a85; }
+  .cat-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .cat-lentil { background: #f5ead4; color: #7a5a10; }
+  .cat-soybean { background: #e0f0e0; color: #2a6a2a; }
+  .cat-common-bean { background: #f5e0dc; color: #8b3a2a; }
+  .cat-other { background: #dce8f0; color: #2a5a7a; }
+  [data-theme="dark"] .cat-lentil { background: #3a2e1e; color: #d4a54a; }
+  [data-theme="dark"] .cat-soybean { background: #1e3a22; color: #7ab07a; }
+  [data-theme="dark"] .cat-common-bean { background: #2a1e1e; color: #c47a6c; }
+  [data-theme="dark"] .cat-other { background: #1e2a3a; color: #6ca0c4; }
+  td.num {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    text-align: right;
+    color: var(--text-dim);
+  }
+  td.num.highlight { color: var(--green); font-weight: 600; }
+  .warning-text { color: var(--red); }
+  .safety-cell, .culinary-cell, .health-cell {
+    white-space: normal;
+    max-width: 380px;
+    line-height: 1.55;
+    font-size: 12px;
+  }
+  .ranking-section {
+    margin-bottom: 24px;
+  }
+  .ranking-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    padding: 8px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-bar {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 8px;
+    gap: 2px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-top: 2px solid transparent;
+    padding: 0 20px;
+    font-family: 'Figtree', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+  .tab-btn:hover {
+    color: var(--text-dim);
+    background: var(--surface2);
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    border-top-color: var(--accent);
+    background: var(--surface2);
+  }
+  .tab-btn .tab-icon {
+    font-size: 13px;
+  }
+  .copyright {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    padding-right: 8px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+  ::-webkit-scrollbar-corner { background: var(--bg); }
+  @media (max-width: 768px) {
+    .header { padding: 10px 14px; }
+    .header .badge { display: none; }
+    thead th, tbody td { padding: 6px 8px; font-size: 11px; }
+    .bean-thumb { width: 24px; height: 24px; }
+    .tab-btn { padding: 0 12px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-icon">🫘</div>
+  <div>
+    <h1>Beans & Lentils — Nutritional Analysis</h1>
+    <div class="subtitle">Per 1 cup cooked · USDA data · Click headers to sort · Click names for Wikipedia</div>
+  </div>
+  <div class="theme-toggle">
+    <div class="badge">23 VARIETIES</div>
+    <span class="toggle-icon" id="toggleIcon">☀️</span>
+    <div class="toggle-track" id="themeToggle" role="switch" aria-label="Toggle dark mode" tabindex="0"></div>
+  </div>
+</div>
+<div class="table-wrapper" id="tableWrapper"></div>
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="macro"><span class="tab-icon">📊</span>Macronutrients</button>
+  <button class="tab-btn" data-tab="micro"><span class="tab-icon">🔬</span>Micronutrients</button>
+  <button class="tab-btn" data-tab="notes"><span class="tab-icon">📝</span>Notes & Safety</button>
+  <button class="tab-btn" data-tab="rankings"><span class="tab-icon">🏆</span>Quick Rankings</button>
+  <span class="copyright">© <script>document.write(new Date().getFullYear())</script> Katresai</span>
+</div>
+<script>
+const wikiMap = {
+  "Green/Brown Lentils": "https://en.wikipedia.org/wiki/Lentil",
+  "Red Lentils": "https://en.wikipedia.org/wiki/Lentil",
+  "Black (Beluga) Lentils": "https://en.wikipedia.org/wiki/Lentil#Varieties",
+  "French Green (Puy) Lentils": "https://en.wikipedia.org/wiki/Puy_lentil",
+  "Soybeans (Mature)": "https://en.wikipedia.org/wiki/Soybean",
+  "Edamame (Green Soy)": "https://en.wikipedia.org/wiki/Edamame",
+  "Black Beans": "https://en.wikipedia.org/wiki/Black_bean",
+  "Pinto Beans": "https://en.wikipedia.org/wiki/Pinto_bean",
+  "Kidney Beans (Red)": "https://en.wikipedia.org/wiki/Kidney_bean",
+  "Navy Beans": "https://en.wikipedia.org/wiki/Navy_bean",
+  "Great Northern Beans": "https://en.wikipedia.org/wiki/Great_Northern_bean",
+  "Cannellini (White Kidney)": "https://en.wikipedia.org/wiki/Cannellini_bean",
+  "Cranberry (Borlotti)": "https://en.wikipedia.org/wiki/Cranberry_bean",
+  "Small Red Beans": "https://en.wikipedia.org/wiki/Kidney_bean#Small_Red_bean",
+  "Mayocoba (Canary) Beans": "https://en.wikipedia.org/wiki/Mayocoba",
+  "Gigante Beans": "https://en.wikipedia.org/wiki/Gigante_bean",
+  "Lima Beans (Butter)": "https://en.wikipedia.org/wiki/Lima_bean",
+  "Fava Beans (Broad)": "https://en.wikipedia.org/wiki/Vicia_faba",
+  "Black-Eyed Peas": "https://en.wikipedia.org/wiki/Black-eyed_pea",
+  "Split Peas (Green)": "https://en.wikipedia.org/wiki/Split_pea",
+  "Mung Beans": "https://en.wikipedia.org/wiki/Mung_bean",
+  "Adzuki Beans": "https://en.wikipedia.org/wiki/Adzuki_bean",
+  "Lupini Beans": "https://en.wikipedia.org/wiki/Lupin_bean",
+  "Cannellini Beans": "https://en.wikipedia.org/wiki/Cannellini_bean",
+};
+const imageMap = {};
+const beanColors = {
+  "Green/Brown Lentils": "#8b7355",
+  "Red Lentils": "#c4593c",
+  "Black (Beluga) Lentils": "#2d2d2d",
+  "French Green (Puy) Lentils": "#5a6e42",
+  "Soybeans (Mature)": "#d4c77a",
+  "Edamame (Green Soy)": "#7aad5e",
+  "Black Beans": "#1a1a2e",
+  "Pinto Beans": "#b08968",
+  "Kidney Beans (Red)": "#8b2e3b",
+  "Navy Beans": "#e8dfd0",
+  "Great Northern Beans": "#e0d5c0",
+  "Cannellini (White Kidney)": "#ede4d3",
+  "Cranberry (Borlotti)": "#a0525a",
+  "Small Red Beans": "#9e3b3b",
+  "Mayocoba (Canary) Beans": "#e0c878",
+  "Gigante Beans": "#f0e8d8",
+  "Lima Beans (Butter)": "#c8d4a0",
+  "Fava Beans (Broad)": "#8a7a5a",
+  "Black-Eyed Peas": "#e8dcc8",
+  "Split Peas (Green)": "#a0b060",
+  "Mung Beans": "#5e8c50",
+  "Adzuki Beans": "#7a2230",
+  "Lupini Beans": "#d8c870",
+  "Cannellini Beans": "#ede4d3",
+};
+const macroHeaders = ["Bean / Lentil","Category","Calories\n(kcal)","Protein\n(g)","Total Fat\n(g)","Total Carbs\n(g)","Dietary Fiber\n(g)","Sugar\n(g)","Net Carbs\n(g)","Protein\n% Cal","Fiber\n% DV","Price\n($/lb dried)","Cook Time\n(min)","Soak\nRequired?"];
+const macroData = [
+  ["Green/Brown Lentils","Lentil",230,17.9,0.8,39.9,15.6,3.6,24.3,31,56,1.5,"20-25","No"],
+  ["Red Lentils","Lentil",230,17.9,0.8,39.9,15.6,3.6,24.3,31,56,1.75,"15-20","No"],
+  ["Black (Beluga) Lentils","Lentil",227,17.9,0.7,39.7,15.6,3.4,24.1,32,56,2.5,"20-25","No"],
+  ["French Green (Puy) Lentils","Lentil",230,17.9,0.8,39.9,15.6,3.6,24.3,31,56,2.75,"25-30","No"],
+  ["Soybeans (Mature)","Soybean",298,28.6,15.4,17.1,10.3,5.2,6.8,38,37,1.6,"60-90","Yes (8-12h)"],
+  ["Edamame (Green Soy)","Soybean",254,22.2,11.5,19.9,8.1,3.4,11.8,35,29,2.5,"5 (shelled)","No"],
+  ["Black Beans","Common Bean",227,15.2,0.9,40.8,15,0.6,25.8,27,54,1.5,"60-90","Yes (4-8h)"],
+  ["Pinto Beans","Common Bean",245,15.4,1.1,44.8,15.4,0.6,29.4,25,55,1.4,"60-90","Yes (4-8h)"],
+  ["Kidney Beans (Red)","Common Bean",225,15.3,0.9,40.4,11.3,0.6,29.1,27,40,1.5,"60-90","Yes (8-12h)"],
+  ["Navy Beans","Common Bean",255,15,1.1,47.4,19.1,0.7,28.3,24,68,1.6,"60-90","Yes (4-8h)"],
+  ["Great Northern Beans","Common Bean",209,14.7,0.8,37.3,12.4,0.7,24.9,28,44,1.65,"60-90","Yes (4-8h)"],
+  ["Cannellini (White Kidney)","Common Bean",225,15.4,0.6,40.4,11,0.6,29.4,27,39,1.8,"60-90","Yes (4-8h)"],
+  ["Cranberry (Borlotti)","Common Bean",241,16.5,0.8,43.3,17.7,0,25.6,27,63,2,"60-90","Yes (4-8h)"],
+  ["Small Red Beans","Common Bean",226,15.4,0.4,41,9,0.3,32,27,32,1.5,"60-90","Yes (4-8h)"],
+  ["Mayocoba (Canary) Beans","Common Bean",225,15.4,0.9,40.4,11,0.5,29.4,27,39,1.75,"60-90","Yes (4-8h)"],
+  ["Gigante Beans","Large White",220,15,0.8,40,14,1,26,27,50,3.5,"60-90","Yes (8-12h)"],
+  ["Lima Beans (Butter)","Lima",216,14.7,0.7,39.3,13.2,2.8,26.1,27,47,1.8,"45-60","Yes (4-8h)"],
+  ["Fava Beans (Broad)","Fava",187,12.9,0.7,33.4,9.2,1.8,24.2,28,33,2,"45-60","Yes (8-12h)"],
+  ["Black-Eyed Peas","Cowpea",200,13.2,0.9,35.5,11.2,5.6,24.3,26,40,1.4,"30-45","No*"],
+  ["Split Peas (Green)","Pea",231,16.3,0.8,41.4,16.3,5.7,25.1,28,58,1.3,"30-45","No"],
+  ["Mung Beans","Mung",212,14.2,0.8,38.7,15.4,4,23.3,27,55,2,"30-45","Optional"],
+  ["Adzuki Beans","Adzuki",294,17.3,0.2,57,16.8,0,40.2,24,60,2.25,"45-60","Yes (4-8h)"],
+  ["Lupini Beans","Lupin",198,25.8,4.9,16.4,4.6,1,11.8,52,16,3,"45-60*","Yes (soak+brine)"]
+];
+const microHeaders = ["Bean / Lentil","Iron\n(mg)","Iron\n% DV","Folate\n(mcg)","Folate\n% DV","Potassium\n(mg)","Magnesium\n(mg)","Zinc\n(mg)","Phosphorus\n(mg)","Manganese\n(mg)","Copper\n(mg)","Thiamin B1\n(mg)","Vitamin B6\n(mg)"];
+const microData = [
+  ["Green/Brown Lentils",6.6,37,358,90,731,71,2.5,356,1,0.5,0.33,0.35],
+  ["Red Lentils",6.6,37,358,90,731,71,2.5,356,1,0.5,0.33,0.35],
+  ["Black (Beluga) Lentils",6.6,37,358,90,731,71,2.5,356,1,0.5,0.33,0.35],
+  ["French Green (Puy) Lentils",6.6,37,358,90,731,71,2.5,356,1,0.5,0.33,0.35],
+  ["Soybeans (Mature)",8.8,49,93,23,886,148,2,421,1.4,0.7,0.27,0.4],
+  ["Edamame (Green Soy)",4.5,25,200,50,970,99,2.1,262,1.3,0.54,0.48,0.1],
+  ["Black Beans",3.6,20,256,64,611,120,1.9,241,0.8,0.36,0.42,0.12],
+  ["Pinto Beans",3.6,20,294,74,746,86,1.7,251,0.8,0.37,0.33,0.39],
+  ["Kidney Beans (Red)",3.9,22,230,58,713,74,1.8,244,0.8,0.38,0.28,0.21],
+  ["Navy Beans",4.3,24,255,64,708,96,1.9,262,1,0.38,0.43,0.26],
+  ["Great Northern Beans",3.8,21,181,45,692,89,1.6,292,0.9,0.42,0.28,0.21],
+  ["Cannellini (White Kidney)",3.7,21,145,36,502,113,2.4,168,0.9,0.24,0.17,0.09],
+  ["Cranberry (Borlotti)",3.7,21,366,92,685,88,1.9,238,0.9,0.37,0.37,0.21],
+  ["Small Red Beans",3.6,20,229,57,654,77,1.8,230,0.7,0.33,0.3,0.18],
+  ["Mayocoba (Canary) Beans",3.6,20,230,58,660,80,1.7,240,0.8,0.35,0.3,0.18],
+  ["Gigante Beans",3.5,19,180,45,580,85,1.5,250,0.8,0.35,0.3,0.2],
+  ["Lima Beans (Butter)",4.5,25,156,39,955,81,1.8,209,1.2,0.44,0.3,0.3],
+  ["Fava Beans (Broad)",2.5,14,177,44,456,73,1.7,212,0.7,0.26,0.17,0.1],
+  ["Black-Eyed Peas",4.3,24,358,90,475,91,2.2,267,0.9,0.35,0.35,0.17],
+  ["Split Peas (Green)",2.5,14,127,32,710,71,2,194,0.8,0.35,0.37,0.09],
+  ["Mung Beans",2.8,16,321,80,537,97,1.7,200,0.6,0.32,0.33,0.13],
+  ["Adzuki Beans",4.6,26,278,70,1224,120,4.1,386,1.7,0.68,0.26,0.22],
+  ["Lupini Beans",2.3,13,72,18,407,90,1.4,212,0.6,0.25,0.16,0.1]
+];
+const notesHeaders = ["Bean / Lentil","Safety / Warning","Culinary Notes","Health Highlights"];
+const notesData = [
+  ["Soybeans (Mature)","\u26a0\ufe0f Contains trypsin inhibitors \u2014 must be fully cooked. Raw soybeans are toxic to humans. Soak 8-12h, boil at least 30 min. Common allergen (Top 9 US allergen).","Extremely versatile: tofu, tempeh, soy milk, miso, edamame, TVP. Nutty, firm when whole-cooked. High fat makes it uniquely rich among legumes.","ONLY bean with significant fat (15g/cup) and complete protein. Contains isoflavones (phytoestrogens). Highest iron of any bean (8.8mg). Excellent B2/riboflavin source."],
+  ["Edamame (Green Soy)","Must be cooked (boiled/steamed). Frozen edamame is pre-blanched. Same allergen status as soybeans.","Snack food, salads, grain bowls, stir-fry. Available shelled or in-pod frozen at most US grocers. Very quick to prepare.","Higher vitamin C and vitamin A than mature soybeans. Good calcium source (260mg/cup). Lower fat than mature soybeans but still higher than other beans."],
+  ["Kidney Beans (Red)","\u26a0\ufe0f CRITICAL: Contains very high phytohaemagglutinin (lectin). Raw or undercooked kidney beans cause severe vomiting/diarrhea within hours. MUST soak 8-12h and boil vigorously 10+ minutes. NEVER cook from raw in a slow cooker.","Chili, red beans & rice, rajma. Holds shape well. Meaty texture.","Rich in anthocyanins (antioxidants). High fiber-to-calorie ratio among common beans."],
+  ["Lima Beans (Butter)","\u26a0\ufe0f Contains linamarin, which can release cyanide. US commercial varieties are low-cyanide, but always cook thoroughly. Never eat raw. Discard soaking water.","Buttery, starchy texture. Succotash, casseroles, Southern dishes. Available baby or Fordhook (large).","Highest potassium among common beans (955mg/cup). Very good manganese source."],
+  ["Fava Beans (Broad)","\u26a0\ufe0f CRITICAL for some people: Contains vicine and convicine, which trigger hemolytic anemia in people with G6PD deficiency (favism). This genetic condition is common in Mediterranean, African, and Asian populations. If unsure of G6PD status, consult a doctor before eating. Also cook thoroughly to reduce trypsin inhibitors.","Mediterranean/Middle Eastern staple. Ful medames, falafel (Egyptian style), purees, salads. Fresh in spring; dried year-round. Rich, earthy flavor.","Contains L-dopa, a dopamine precursor \u2014 studied for potential Parkinson\u2019s disease benefit. Good folate and manganese. Lower calorie than most beans (187/cup)."],
+  ["Gigante Beans","Standard soaking and cooking. Extended soak (8-12h) recommended due to large size. No unusual safety concerns.","Greek cuisine star \u2014 gigantes plaki (baked in tomato sauce). Creamy, meaty texture. Very large and impressive on the plate. Imported (Greece/Spain), pricier in US.","Nutritionally similar to large limas/white kidney beans. Good fiber. Premium priced due to import costs ($3-5/lb). Growing in US specialty availability."],
+  ["Lupini Beans","\u26a0\ufe0f Bitter varieties contain TOXIC alkaloids (lupinine) and require multi-day soaking/brining to remove. ONLY eat pre-brined/jarred lupini or sweet (low-alkaloid) varieties. Same allergen cross-reactivity with peanuts \u2014 avoid if peanut-allergic.","Mediterranean/Latin snack \u2014 eaten brined from a jar. Italian tradition. Also available dried (sweet variety). Gaining popularity as high-protein snack.","Exceptionally high protein (26g/cup) with very low carbs \u2014 unique keto-friendly legume. Highest protein-to-calorie ratio of any bean. Low fiber compared to others."],
+  ["Black Beans","Standard soaking and cooking. No unusual safety concerns.","Soups, burritos, salads, dips. Creamy interior. Latin American and Caribbean staple.","Highest antioxidant activity among all beans (anthocyanins). Excellent folate source."],
+  ["Pinto Beans","Standard soaking and cooking. No unusual safety concerns.","Most consumed bean in US/Mexico. Refried beans, burritos, chili. Creamy when mashed.","Good potassium (746mg/cup). Helps lower LDL cholesterol. Very affordable."],
+  ["Navy Beans","Standard soaking and cooking. No unusual safety concerns.","Classic baked beans, Senate Bean Soup. Small, mild, absorbs flavors well.","Highest fiber of all common beans (19.1g/cup = 68% DV). Excellent digestive health."],
+  ["Great Northern Beans","Standard soaking and cooking. No unusual safety concerns.","Mild, nutty. Cassoulet, soups, stews. Medium white bean.","Good phosphorus. Lowest calorie of common beans (209/cup)."],
+  ["Cannellini Beans","Standard soaking and cooking. No unusual safety concerns.","Italian white bean. Minestrone, salads, pasta e fagioli. Creamy, slightly nutty.","Higher zinc than most beans. Good calcium compared to other beans."],
+  ["Cranberry (Borlotti)","Standard soaking and cooking. No unusual safety concerns.","Italian/Portuguese staple. Nutty, slightly sweet. Speckled appearance fades when cooked.","Exceptional folate (92% DV). Very high fiber (17.7g/cup)."],
+  ["Small Red Beans","\u26a0\ufe0f Same lectin caution as kidney beans (related species). Soak and boil thoroughly.","Caribbean cuisine, red beans & rice, Cajun dishes. Smaller/rounder than kidney beans.","Lower fiber than other beans \u2014 pair with high-fiber grains."],
+  ["Mayocoba (Canary) Beans","Standard soaking and cooking. No unusual safety concerns.","Popular in Mexican cuisine. Creamy, mild. Good substitute for pinto or white beans. Also called Peruvian beans.","Comparable nutrition to pinto beans. Increasingly available in US grocery stores. Very creamy texture."],
+  ["Green/Brown Lentils","No soaking required. No lectin concerns at normal cooking.","Hold shape. Earthy. Soups, salads, side dishes, lentil loaf.","Exceptional folate (90% DV). Highest iron among all entries (6.6mg). Fastest cooking category."],
+  ["Red Lentils","No soaking required. No safety concerns.","Dissolve when cooked \u2014 perfect for thickening. Indian dal, soups, purees. Fastest (15 min).","Same nutrition as green lentils. Best for smooth/creamy textures."],
+  ["Black (Beluga) Lentils","No soaking required. No safety concerns.","Hold shape very well. Caviar-like appearance. Elegant salads, grain bowls.","Highest antioxidant among lentil varieties."],
+  ["French Green (Puy) Lentils","No soaking required. No safety concerns.","Firm, peppery. French cuisine. Best for salads where shape matters.","AOC-protected variety from Le Puy, France."],
+  ["Black-Eyed Peas","No soak strictly required, but reduces cook time. No unusual safety concerns.","Southern US staple \u2014 Hoppin\u2019 John, collard greens. Earthy, nutty. Quick-cooking for a bean.","Tied with lentils for highest folate (90% DV). Traditional New Year\u2019s good luck food."],
+  ["Split Peas (Green)","No soaking required. No safety concerns.","Dissolve \u2014 ideal for split pea soup, dal. Cannot hold shape.","Very high fiber (16.3g). Lowest cost per pound. Best budget protein."],
+  ["Mung Beans","No soak for split; whole benefit from 2-4h soak. No safety concerns.","Sprouting bean. Asian cuisine \u2014 dal, desserts, glass noodles. Mild, sweet.","Very high folate (80% DV). Easiest to digest \u2014 less gas-producing. Good for home sprouting."],
+  ["Adzuki Beans","Standard soaking and cooking. No unusual safety concerns.","Sweet flavor \u2014 Asian desserts (red bean paste, mochi). Also savory soups.","Highest potassium (1224mg/cup). Highest zinc (4.1mg). Very high manganese."]
+];
+const rankingsData = [
+  {title:"HIGHEST PROTEIN (per cup)",items:[
+    ["1. Soybeans (Mature)","28.6g","Also highest iron, highest fat \u2014 truly unique"],
+    ["2. Lupini Beans","25.8g","Very low carb \u2014 keto-friendly legume"],
+    ["3. Edamame (Green Soy)","22.2g","Quick prep, great snack protein"],
+    ["4. Lentils (all varieties)","17.9g","Fast cooking, no soak needed"]
+  ]},
+  {title:"HIGHEST FIBER (per cup)",items:[
+    ["1. Navy Beans","19.1g (68% DV)","Classic baked bean"],
+    ["2. Cranberry (Borlotti)","17.7g (63% DV)","Great all-rounder"],
+    ["3. Adzuki Beans","16.8g (60% DV)","Sweet flavor profile"],
+    ["4. Split Peas","16.3g (58% DV)","Budget king"]
+  ]},
+  {title:"HIGHEST IRON (per cup)",items:[
+    ["1. Soybeans (Mature)","8.8mg (49% DV)","Nearly half daily iron in one cup"],
+    ["2. Lentils (all varieties)","6.6mg (37% DV)","Best non-soy plant iron"],
+    ["3. Adzuki Beans","4.6mg (26% DV)","Also highest zinc"],
+    ["4. Lima Beans","4.5mg (25% DV)","Also highest potassium (non-adzuki)"]
+  ]},
+  {title:"HIGHEST FOLATE (per cup)",items:[
+    ["1. Cranberry Beans","366mcg (92% DV)","Near-complete daily folate"],
+    ["2. Lentils & Black-Eyed Peas","358mcg (90% DV)","Tied second"],
+    ["3. Mung Beans","321mcg (80% DV)","Easy to digest"],
+    ["4. Pinto Beans","294mcg (74% DV)","Most popular US bean"]
+  ]},
+  {title:"LOWEST CARB / KETO-FRIENDLY",items:[
+    ["1. Lupini Beans","11.8g net carbs","52% calories from protein"],
+    ["2. Soybeans (Mature)","6.8g net carbs","38% calories from protein"],
+    ["3. Edamame","11.8g net carbs","High fat + protein combo"]
+  ]},
+  {title:"BEST BUDGET ($/lb dried)",items:[
+    ["1. Split Peas","$1.30/lb","Lowest cost, high nutrition"],
+    ["2. Pinto / Black-Eyed Peas","$1.40/lb","Versatile, widely available"],
+    ["3. Black / Kidney / Green Lentils","$1.50/lb","Great value protein"]
+  ]},
+  {title:"FASTEST COOKING (no pre-soak)",items:[
+    ["1. Edamame (frozen)","5 min","Pre-blanched, just heat"],
+    ["2. Red Lentils","15-20 min","Dissolves for soups/dal"],
+    ["3. Green/Brown Lentils","20-25 min","Holds shape"],
+    ["4. Black-Eyed Peas","30-45 min","No soak required"]
+  ]},
+  {title:"MOST UNIQUE / SPECIALTY",items:[
+    ["Soybeans","Only high-fat bean, complete protein, isoflavones",""],
+    ["Lupini","Highest protein-to-calorie ratio, very low carb",""],
+    ["Fava Beans","Contains L-dopa (dopamine precursor), favism risk",""],
+    ["Adzuki","Highest potassium of ANY bean (1224mg)",""],
+    ["Gigante","Premium texture/presentation, Greek cuisine star",""]
+  ]}
+];
+let currentTab = 'macro';
+let sortState = { macro: {col:-1,dir:0}, micro: {col:-1,dir:0}, notes: {col:-1,dir:0} };
+function getCatClass(cat) {
+  const c = (cat||'').toLowerCase();
+  if (c === 'lentil') return 'cat-lentil';
+  if (c === 'soybean') return 'cat-soybean';
+  if (c.includes('common') || c.includes('bean')) return 'cat-common-bean';
+  return 'cat-other';
+}
+function makeNameCell(name) {
+  const wiki = wikiMap[name] || `https://en.wikipedia.org/wiki/${encodeURIComponent(name.replace(/ *\(.*?\) */g,'').trim())}`;
+  const imgSrc = imageMap[name] || '';
+  const color = beanColors[name] || '#6e6558';
+  return `<div class="name-cell">
+    <div class="bean-thumb-wrap">
+      <div class="bean-dot" style="background:${color}"></div>
+      ${imgSrc ? `<img class="bean-thumb" src="${imgSrc}" alt="${name}" loading="lazy" onload="this.classList.add('loaded')">` : ''}
+    </div>
+    <a class="bean-link" href="${wiki}" target="_blank" rel="noopener">${name}</a>
+  </div>`;
+}
+function isNumeric(v) {
+  if (typeof v === 'number') return true;
+  if (typeof v === 'string') {
+    const s = v.trim();
+    return s !== '' && !isNaN(parseFloat(s));
+  }
+  return false;
+}
+function parseSort(v) {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string') {
+    const n = parseFloat(v);
+    if (!isNaN(n)) return n;
+    return v.toLowerCase();
+  }
+  return '';
+}
+function renderDataTable(headers, data, tabKey, options = {}) {
+  const state = sortState[tabKey];
+  let sorted = [...data];
+  if (state && state.col >= 0 && state.dir !== 0) {
+    const ci = state.col;
+    sorted.sort((a, b) => {
+      let va = parseSort(a[ci]), vb = parseSort(b[ci]);
+      if (typeof va === 'number' && typeof vb === 'number') return state.dir * (va - vb);
+      va = String(va); vb = String(vb);
+      return state.dir * va.localeCompare(vb);
+    });
+  }
+  let html = '<table><thead><tr>';
+  headers.forEach((h, i) => {
+    const cls = (state && state.col === i) ? (state.dir === 1 ? 'sort-asc' : 'sort-desc') : '';
+    const arrow = (state && state.col === i) ? (state.dir === 1 ? '\u25b2' : '\u25bc') : '\u25b2';
+    html += `<th class="${cls}" data-col="${i}" data-tab="${tabKey}">${h}<span class="sort-indicator">${arrow}</span></th>`;
+  });
+  html += '</tr></thead><tbody>';
+  sorted.forEach(row => {
+    html += '<tr>';
+    row.forEach((cell, ci) => {
+      if (ci === 0) {
+        html += `<td>${makeNameCell(cell)}</td>`;
+      } else if (options.catCol === ci) {
+        html += `<td><span class="cat-badge ${getCatClass(cell)}">${cell}</span></td>`;
+      } else if (options.safetyCols && options.safetyCols.includes(ci)) {
+        const cls = ci === 1 ? 'safety-cell' : ci === 2 ? 'culinary-cell' : 'health-cell';
+        const isWarning = String(cell).includes('\u26a0\ufe0f') || String(cell).includes('CRITICAL');
+        html += `<td class="${cls}${isWarning ? ' warning-text' : ''}">${cell}</td>`;
+      } else if (isNumeric(cell)) {
+        html += `<td class="num">${cell}</td>`;
+      } else {
+        html += `<td>${cell}</td>`;
+      }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  return html;
+}
+function renderRankings() {
+  let html = '<div style="padding:4px 0;">';
+  rankingsData.forEach(section => {
+    html += '<div class="ranking-section">';
+    html += `<div class="ranking-title">${section.title}</div>`;
+    html += '<table><tbody>';
+    section.items.forEach(row => {
+      html += '<tr>';
+      html += `<td style="font-weight:600;width:260px;white-space:nowrap">${row[0]}</td>`;
+      html += `<td class="num" style="width:160px">${row[1]}</td>`;
+      html += `<td style="color:var(--text-dim)">${row[2]}</td>`;
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+  });
+  html += '</div>';
+  return html;
+}
+function render() {
+  const wrapper = document.getElementById('tableWrapper');
+  switch (currentTab) {
+    case 'macro':
+      wrapper.innerHTML = renderDataTable(macroHeaders, macroData, 'macro', { catCol: 1 });
+      break;
+    case 'micro':
+      wrapper.innerHTML = renderDataTable(microHeaders, microData, 'micro');
+      break;
+    case 'notes':
+      wrapper.innerHTML = renderDataTable(notesHeaders, notesData, 'notes', { safetyCols: [1,2,3] });
+      break;
+    case 'rankings':
+      wrapper.innerHTML = renderRankings();
+      break;
+  }
+  wrapper.scrollTop = 0;
+}
+document.getElementById('tabBar').addEventListener('click', e => {
+  const btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab = btn.dataset.tab;
+  render();
+});
+document.getElementById('tableWrapper').addEventListener('click', e => {
+  const th = e.target.closest('th[data-col]');
+  if (!th) return;
+  const col = parseInt(th.dataset.col);
+  const tab = th.dataset.tab;
+  const state = sortState[tab];
+  if (!state) return;
+  if (state.col === col) {
+    state.dir = state.dir === 1 ? -1 : state.dir === -1 ? 0 : 1;
+    if (state.dir === 0) state.col = -1;
+  } else {
+    state.col = col;
+    state.dir = 1;
+  }
+  render();
+});
+const themeToggle = document.getElementById('themeToggle');
+const toggleIcon = document.getElementById('toggleIcon');
+function setTheme(dark) {
+  if (dark) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    toggleIcon.textContent = '\ud83c\udf19';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    toggleIcon.textContent = '\u2600\ufe0f';
+  }
+  localStorage.setItem('bean-theme', dark ? 'dark' : 'light');
+}
+themeToggle.addEventListener('click', () => {
+  const isDark = document.documentElement.hasAttribute('data-theme');
+  setTheme(!isDark);
+});
+themeToggle.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); themeToggle.click(); }
+});
+const saved = localStorage.getItem('bean-theme');
+if (saved === 'dark') setTheme(true);
+render();
+</script>
+</body>
+</html>
